@@ -6,6 +6,19 @@ const { addCucumberPreprocessorPlugin } = require("@badeball/cypress-cucumber-pr
 const { createEsbuildPlugin } = require("@badeball/cypress-cucumber-preprocessor/esbuild");
 
 module.exports = defineConfig({
+    // TODO: investigate another way, this is due to the new cypress version
+    // Cypress.env() is deprecated and will be removed
+    // From cypress docs:
+    // Sensitive values — accessed via cy.env(['KEY']) (async, not exposed to browser)
+    env: {
+        VALID_USERNAME: process.env.VALID_USERNAME,
+        VALID_PASSWORD: process.env.VALID_PASSWORD,
+    },
+    // From cypress docs:
+    // Public values — accessed via Cypress.expose('KEY') (synchronous, safe to expose)
+    expose: {
+        BASE_URL: process.env.BASE_URL,
+    },
     e2e: {
         specPattern: "e2e/features/**/*.feature",
         async setupNodeEvents(on, config) {
@@ -13,18 +26,6 @@ module.exports = defineConfig({
             on("file:preprocessor", createBundler({
                 plugins: [createEsbuildPlugin(config)]
             }));
-
-            config.env.BASE_URL = process.env.BASE_URL;
-
-            on('task', {
-                getEnvs(keys) {
-                    if (!Array.isArray(keys)) keys = [keys];
-                    return keys.reduce((acc, key) => {
-                        acc[key] = process.env[key];
-                        return acc;
-                    }, {});
-                }
-            });
 
             return config;
         },
